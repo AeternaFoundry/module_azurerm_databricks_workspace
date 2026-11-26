@@ -84,30 +84,6 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.databricks_workspaces : (
-        length(v.name) != 0
-      )
-    ])
-    error_message = "[from validate.WorkspaceName: invalid when len(value) == 0]"
-  }
-  validation {
-    condition = alltrue([
-      for k, v in var.databricks_workspaces : (
-        length(v.name) >= 3
-      )
-    ])
-    error_message = "[from validate.WorkspaceName: invalid when len(value) < 3]"
-  }
-  validation {
-    condition = alltrue([
-      for k, v in var.databricks_workspaces : (
-        length(v.name) <= 64
-      )
-    ])
-    error_message = "[from validate.WorkspaceName: invalid when len(value) > 64]"
-  }
-  validation {
-    condition = alltrue([
-      for k, v in var.databricks_workspaces : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -153,6 +129,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 24 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 23 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
