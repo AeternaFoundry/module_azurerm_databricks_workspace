@@ -84,6 +84,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.databricks_workspaces : (
+        (length(v.name) >= 3 && length(v.name) <= 64) && (can(regex("^[a-zA-Z0-9_-]*$", v.name)))
+      )
+    ])
+    error_message = "all of: must be between 3 and 64 characters; can contain only alphanumeric characters, underscores, and hyphens"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.databricks_workspaces : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -108,6 +116,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.databricks_workspaces : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.databricks_workspaces : (
         contains(["standard", "premium", "trial"], v.sku)
       )
     ])
@@ -124,11 +140,35 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.databricks_workspaces : (
+        v.network_security_group_rules_required == null || (contains(["AllRules", "NoAzureDatabricksRules", "NoAzureServiceRules"], v.network_security_group_rules_required))
+      )
+    ])
+    error_message = "must be one of: AllRules, NoAzureDatabricksRules, NoAzureServiceRules"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.databricks_workspaces : (
+        v.custom_parameters == null || (v.custom_parameters.storage_account_name == null || (can(regex("\\A([a-z0-9]{3,24})\\z", v.custom_parameters.storage_account_name))))
+      )
+    ])
+    error_message = "can only consist of lowercase letters and numbers, and must be between 3 and 24 characters long"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.databricks_workspaces : (
+        v.enhanced_security_compliance == null || (v.enhanced_security_compliance.compliance_security_profile_standards == null || (alltrue([for x in v.enhanced_security_compliance.compliance_security_profile_standards : contains(["HIPAA", "PCI_DSS", "FEDRAMP_MODERATE", "IRAP_PROTECTED", "FEDRAMP_HIGH", "FEDRAMP_IL5", "ITAR_EAR", "CYBER_ESSENTIAL_PLUS", "CANADA_PROTECTED_B", "ISMAP", "HITRUST", "K_FSI", "GERMANY_C5", "GERMANY_TISAX"], x)])))
+      )
+    ])
+    error_message = "must be one of: HIPAA, PCI_DSS, FEDRAMP_MODERATE, IRAP_PROTECTED, FEDRAMP_HIGH, FEDRAMP_IL5, ITAR_EAR, CYBER_ESSENTIAL_PLUS, CANADA_PROTECTED_B, ISMAP, HITRUST, K_FSI, GERMANY_C5, GERMANY_TISAX"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.databricks_workspaces : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 23 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 18 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
